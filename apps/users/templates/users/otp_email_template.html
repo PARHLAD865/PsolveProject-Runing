@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>LoanPilot - Email Verification</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f0f2f5; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <div style="max-width:600px; margin:30px auto; background-color:#ffffff; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); overflow:hidden;">
+    
+    <!-- Header -->
+    <div style="background-color:#004aad; color:white; padding:20px 30px;">
+      <h2 style="margin:0; font-size:22px;">🔐 Email Verification Required</h2>
+    </div>
+
+    <!-- Body -->
+    <div style="padding:30px;">
+      <p style="font-size:16px; color:#333;">Hi there,</p>
+      <p style="font-size:16px; color:#333;">Thank you for registering with <strong>LoanPilot</strong>.</p>
+      <p style="font-size:16px; color:#333;">Please use the OTP below to verify your email address:</p>
+      
+      <div style="margin:30px auto; text-align:center;">
+        <div style="display:inline-block; background-color:#f6f6f6; color:#000; font-size:34px; font-weight:600; padding:15px 30px; border-radius:8px; letter-spacing:5px; border:2px dashed #004aad;">
+          {{ otp }}
+        </div>
+      </div>
+
+      <p style="font-size:14px; color:#555;">This OTP is valid for <strong>2 minutes</strong>. Please do not share this code with anyone for security reasons.</p>
+    </div>
+
+    <!-- Footer -->
+    <div style="background-color:#fafafa; border-top:1px solid #e0e0e0; padding:20px 30px; text-align:center;">
+      <p style="font-size:14px; color:#777;">Need help? Contact our support team anytime.</p>
+      <p style="font-size:14px; color:#555;">
+        📧 <a href="mailto:support@loanpilot.com" style="color:#004aad; text-decoration:none;">support@loanpilot.com</a><br>
+        🔗 <a href="https://www.loanpilot.com" style="color:#004aad; text-decoration:none;">www.loanpilot.com</a>
+      </p>
+      <p style="font-size:12px; color:#aaa; margin-top:20px;">© {{ year }} LoanPilot. All rights reserved.</p>
+    </div>
+
+  </div>
+</body>
+</html>

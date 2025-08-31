@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Detail</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+          /* ===================== GLOBAL STYLES ===================== */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f5f7fa;
+  color: #222;
+}
+
+/* Container */
+.container {
+  width: 100%;
+  margin: 20px;
+}
+
+/* ===================== HEADER ===================== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fff;
+  padding: 15px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  margin-bottom: 20px;
+  width: 95%;
+  transition: transform 0.3s ease;
+}
+
+.header:hover {
+  transform: scale(1.01);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+#customer-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: #4CAF50;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: bold;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  transition: 0.3s ease;
+}
+
+#customer-logo:hover {
+  transform: scale(1.1);
+}
+
+.customer-info h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+  color: #222;
+}
+
+.view-setting {
+  font-size: 14px;
+  color: #007bff;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.view-setting:hover {
+  color: #0056b3;
+}
+
+.phone-icon {
+  font-size: 28px;
+  color: #25D366;
+  text-decoration: none;
+  transition: transform 0.3s ease;
+}
+
+.phone-icon:hover {
+  transform: scale(1.2);
+}
+
+/* ===================== BALANCE CARD ===================== */
+.balance-card {
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  padding: 20px;
+  margin-bottom: 20px;
+  width: 95%;
+  transition: 0.3s ease;
+}
+
+.balance-card:hover {
+  transform: scale(1.01);
+}
+
+.balance-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.label {
+  font-size: 18px;
+  color: #444;
+  font-weight: 600;
+}
+
+.amount {
+  font-size: 20px;
+  font-weight: bold;
+  color: #2a9d8f;
+  transition: color 0.3s;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #e5e5e5;
+  margin: 12px 0;
+}
+
+/* ===================== REMINDER ===================== */
+.reminder-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  width: 98%;
+  background-color: #fff;
+  font-size: 14px;
+  margin-top: 10px;
+  transition: box-shadow 0.3s ease;
+}
+
+.reminder-container:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+#reminder-label {
+  font-weight: bold;
+  color: #333;
+}
+
+.selected-date {
+  color: #007bff;
+  font-weight: 600;
+}
+
+.right-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+
+.set-date-btn {
+  padding: 7px 15px;
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 20px;
+  transition: background 0.3s ease;
+}
+
+.set-date-btn:hover {
+  background-color: #0056b3;
+}
+
+.remove-date {
+  cursor: pointer;
+  font-size: 16px;
+  color: red;
+  font-weight: bold;
+}
+
+/* ===================== TRANSACTION BUTTONS ===================== */
+.transaction-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  gap: 20px;
+  width: 95%;
+}
+
+.btn {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  min-width: 140px;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  font-weight: 600;
+}
+
+.btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.btn-gave {
+  background-color: #ff5757;
+  color: #fff;
+}
+
+.btn-got {
+  background-color: #28a745;
+  color: #fff;
+}
+
+/* ===================== TRANSACTION CARDS ===================== */
+.transaction-card {
+  background-color: #fff;
+  padding: 12px 15px;
+  margin: 10px auto;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+  width: 95%;
+  transition: transform 0.3s ease;
+}
+
+.transaction-card:hover {
+  transform: scale(1.02);
+}
+
+.transaction-card h4 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  color: #333;
+}
+
+.transaction-card p {
+  margin: 3px 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.transaction{
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-top: 20px;
+    margin-bottom: 15px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #3498db;
+    letter-spacing: 1px;
+    width: 100%;
+    
+    
+
+    
+}
+/* ===================== POPUP FORM ===================== */
+.popup-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 99;
+}
+
+.popup-form {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  width: 400px;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 100;
+  animation: popupFade 0.3s ease;
+}
+
+@keyframes popupFade {
+  from { opacity: 0; transform: translate(-50%, -60%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+.popup-form h3 {
+  margin-bottom: 15px;
+  text-align: center;
+  color: #444;
+}
+
+.popup-form input,
+.popup-form select {
+  width: 94%;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.popup-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 768px) {
+  .header, .balance-card, .transaction-buttons, .transaction-card {
+    width: 100%;
+  }
+
+  .transaction-buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}
+
+
+
+
+
+
+/* === Dark Mode Toggle Button Styles === */
+.dark-mode-toggle {
+  position: fixed;
+  top: 15px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 999;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Toggle Switch Container */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+}
+
+/* Hide default checkbox */
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* Slider */
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: 26px;
+}
+
+/* Slider Circle */
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+/* When toggled ON */
+.switch input:checked + .slider {
+  background-color: #4cafef;
+}
+
+.switch input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+/* === Dark Mode Theme === */
+body.dark-mode {
+  background-color: #121212;
+  color: white;
+}
+
+/* Example elements */
+.card {
+  background-color: white;
+  color: black;
+  transition: 0.3s ease-in-out;
+}
+
+body.dark-mode .card {
+  background-color: #1e1e1e;
+  color: white;
+}
+
+body.dark-mode button {
+  background-color: #333;
+  color: white;
+  border: 1px solid #555;
+}
+
+body.dark-mode input,
+body.dark-mode select {
+  background-color: #222;
+  color: white;
+  border: 1px solid #444;
+}
+
+  
+
+/* ✅ Overlay Hidden by Default */
+#popupOverlayGot {
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ✅ Smooth Open Animation */
+#popupOverlayGot.active {
+  display: flex;
+}
+
+/* Popup Content */
+.popup-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  width: 300px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.amount-red {
+    color: red;
+    font-weight: bold;
+    text-align: right;
+}
+
+.amount-green {
+    color: green;
+    font-weight: bold;
+    text-align: right;
+}
+
+
+/* Transaction Card */
+.transaction-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  font-family: Arial, sans-serif;
+}
+
+/* Header में You Gave / You Got + Amount */
+.transaction-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* "You Gave" / "You Got" text */
+.transaction-type {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* Amount को right में bold और highlighted दिखाना */
+.transaction-amount {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* Amount Colors */
+.amount-red {
+  color: #e53935;  /* For You Gave */
+}
+
+.amount-green {
+  
+  color: #2a9d8f;  /* For You Got */
+}
+
+/* Date & Balance */
+.transaction-date,
+.transaction-balance {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #555;
+}
+
+
+.btn-submit{
+  color:white;
+  background-color: green;
+  border-radius: 20px;
+}
+
+.btn-cancel{
+  color: white;
+  background-color: red;
+  padding: 2px;
+  margin: 1px;
+  border-radius: 20px;
+}
+
+.input-you-got{
+  padding: 10px;
+  border-radius:13px;
+}
+
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div id="customer-logo"></div>
+      <div class="customer-info">
+        <h2 id="customer-name">Loading...</h2>
+        <a class="view-setting" href="customer-settings.html">View Setting</a><br>
+        <small id="customer-phone"></small>
+      </div>
+    </div>
+    <a id="whatsapp-link" class="phone-icon" target="_blank" title="Open WhatsApp">📞</a>
+  </div>
+
+
+  <!-- Dark Mode Toggle Button -->
+    <!-- <div class="dark-mode-toggle">
+      <label class="switch">
+        <input type="checkbox" id="darkModeSwitch">
+        <span class="slider"></span>
+      </label>
+      <span id="modeLabel">Light</span>
+    </div> -->
+
+
+
+
+
+
+
+  <!-- Balance Card -->
+  <div class="balance-card">
+    <div class="balance-top">
+      <span class="label" id="balanceLabel">You Will Get</span>
+      <span class="amount" id="balanceAmount">₹0</span>
+    </div>
+    <hr class="divider" />
+    
+     
+   <div class="reminder-container">
+    <span id="reminder-label">Set Collection Reminder</span>
+    <span id="selected-date" class="selected-date"></span>
+
+    <div class="right-actions">
+        <button id="set-date-btn" class="set-date-btn">Set Date</button>
+        <span id="remove-date" class="remove-date" style="display: none;">❌</span>
+        <input type="date" id="date-picker" class="date-picker" style="display: none;">
+    </div>
+</div>
+  </div>
+
+
+
+  <!-- Buttons -->
+  <div class="transaction-buttons">
+    <button class="btn btn-gave" id="btnYouGave">You Gave</button>
+    <button class="btn btn-got" id="btnYouGot">You Got</button>
+  </div>
+    </div>
+</div>
+
+
+<!-- Popup Overlay -->
+<div id="popupOverlay" class="popup-overlay"></div>
+
+<!-- You Gave Form -->
+<div id="gaveFormPopup" class="popup-form">
+  <form id="gaveForm" data-customer-id="{{ customer.id }}">
+    {% csrf_token%}
+    <h3>You Gave</h3>
+    <input type="number" id="gaveAmount" placeholder="Enter amount" required>
+    <input type="number" id="gaveInterest" placeholder="Interest (%)" required>
+    <input type="number" id="gaveMonths" placeholder="Months" required>
+    <input type="number" id="gaveYears" placeholder="Years" required>
+    <select id="gaveInterestType" required>
+      <option value="" disabled selected>Select Interest Type</option>
+      <option value="simple">Simple Interest</option>
+      <option value="compound">Compound Interest</option>
+    </select>
+    <select id="gaveApplyOption" required>
+      <option value="" disabled selected>Apply Interest</option>
+      <option value="monthly">Monthly</option>
+      <option value="yearly">Yearly</option>
+    </select>
+
+    <div class="popup-buttons">
+      <button type="submit" class="btn btn-gave">Save</button>
+      <button type="button" id="closePopup" class="btn btn-cancel">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<!-- You Got Form -->
+<!-- <form id="gotForm" data-customer-id="{{ customer.id }}" style="display:none;">
+  <input type="number" id="gotAmount" placeholder="Enter amount" required>
+  <button type="submit" class="btn btn-got">Save</button>
+</form> -->
+
+
+<!-- Popup Overlay for You Got -->
+<!-- Popup Overlay for You Got -->
+<div id="popupOverlayGot" class="popup-overlay" style="display: none;">
+  <div class="popup-content">
+    <h3>Enter Amount (You Got)</h3>
+    <form id="gotForm" data-customer-id="{{ customer.id }}">
+      <input class="input-you-got" type="number" id="gotAmount" placeholder="Enter amount" required>
+      <div class="popup-buttons">
+        <button type="submit" class="btn btn-submit">Submit</button>
+        <button type="button" id="closeGot" class="btn btn-cancel">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+  <h3  class="transaction">Transactions List</h3>
+  <div id="transactionCards" class="transaction-cards"></div>
+   
+  <!-- <div id="totalBalance">Total Balance: ₹0</div>
+  <div id="transactionList"></div> -->
+
+</div>
+
+</body>
+<script>
+  // === Dark Mode Toggle ===
+// const darkModeSwitch = document.getElementById("darkModeSwitch");
+// const modeLabel = document.getElementById("modeLabel");
+
+// // Check saved preference from localStorage
+// if (localStorage.getItem("darkMode") === "enabled") {
+//   document.body.classList.add("dark-mode");
+//   darkModeSwitch.checked = true;
+//   modeLabel.textContent = "🌙 Dark";
+// }
+
+// // Toggle event listener
+// darkModeSwitch.addEventListener("change", () => {
+//   if (darkModeSwitch.checked) {
+//     document.body.classList.add("dark-mode");
+//     localStorage.setItem("darkMode", "enabled");
+//     modeLabel.textContent = "🌙 Dark";
+//   } else {
+//     document.body.classList.remove("dark-mode");
+//     localStorage.setItem("darkMode", "disabled");
+//     modeLabel.textContent = "🌞 Light";
+//   }
+// });
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    alert("Please login again.");
+    window.location.href = "/login/";
+    return;
+  }
+  
+  // 2. Get customer Id by URL✅
+  const getCustomerId = () => {
+    const qsId = new URLSearchParams(window.location.search).get("id");
+    if (qsId) return qsId;
+    // अगर query में नहीं है, तो URL path से लेना
+    const parts = window.location.pathname.split("/").filter(Boolean);
+    const i = parts.indexOf("customer-detail");
+    if (i !== -1 && parts[i + 1]) return parts[i + 1];
+    return null;
+  };
+
+  const customerId = getCustomerId();
+  if (!customerId) {
+    alert("Invalid customer URL.");
+    return;
+  }
+
+  // ===== API URLs =====
+  const DETAILS_URL = `/loan/api/customers/${customerId}/details/`;
+  const TX_URL = `/loan/api/customer/${customerId}/transaction/`;
+
+  // ===== DOM ELEMENTS =====
+  const customerNameEl = document.getElementById("customer-name");
+  const customerPhoneEl = document.getElementById("customer-phone");
+  const customerLogoEl = document.getElementById("customer-logo");
+  const whatsappLink = document.getElementById("whatsapp-link");
+  const balanceAmount = document.getElementById("balanceAmount");
+  const balanceLabel = document.getElementById("balanceLabel");
+  const transactionCards = document.getElementById("transactionCards");
+  const transactionListContainer = document.getElementById("transactionList");
+  const totalBalanceEl = document.getElementById("totalBalance");
+
+  const btnYouGave = document.getElementById("btnYouGave");
+  const btnYouGot = document.getElementById("btnYouGot");
+
+    // Popup for "You Gave"
+  const popupOverlay = document.getElementById("popupOverlay");
+  const gaveFormPopup = document.getElementById("gaveFormPopup");
+  const gaveForm = document.getElementById("gaveForm");
+
+    // Popup for "You Got"
+  const popupOverlayGot = document.getElementById("popupOverlayGot");
+  const gotForm = document.getElementById("gotForm");
+  const closeGot = document.getElementById("closeGot");
+
+
+
+  const setDateBtn = document.getElementById("set-date-btn");
+  const datePicker = document.getElementById("date-picker");
+  const selectedDate = document.getElementById("selected-date");
+  const removeDate = document.getElementById("remove-date");
+
+  // ===== HELPERS =====
+  const rs = (n) => Number(n || 0).toLocaleString("en-IN");
+    // Name से initials बनाने के लिए (logo के लिए)
+  const getInitials = (name) => {
+    const parts = (name || "").trim().split(/\s+/);
+    if (parts.length === 0) return "";
+    if (parts.length === 1) return parts[0][0].toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  };
+
+    // WhatsApp chat link सेट करने के लिए
+  const setWhatsappLink = (el, phone, name) => {
+    if (!el) return;
+    let pn = (phone || "").replace(/\D/g, "");
+    if (pn.startsWith("0")) pn = pn.slice(1);
+    el.href = `https://wa.me/91${pn}`;
+    el.title = `Chat with ${name || ""}`;
+  };
+
+  // ===== LOAD CUSTOMER DETAILS =====
+  const fetchCustomerDetails = async () => {
+    try {
+      const res = await fetch(DETAILS_URL, {
+        headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" }
+      });
+      if (!res.ok) throw new Error("Failed to fetch");
+      const data = await res.json();
+
+      customerNameEl.textContent = data.name || "";
+      customerPhoneEl.textContent = data.phone || "";
+      customerLogoEl.textContent = getInitials(data.name || "");
+      setWhatsappLink(whatsappLink, data.phone, data.name);
+
+
+      // Balance display
+      const rupee = rs(data.total_balance || 0);
+      balanceAmount.textContent = `₹${rupee}`;
+      if (data.balance_status === "get") {
+        balanceLabel.textContent = "You Will Get";
+        balanceAmount.style.color = "#2a9d8f";
+      } else if (data.balance_status === "give") {
+        balanceLabel.textContent = "You Will Give";
+        balanceAmount.style.color = "#e53935";
+      } else {
+        balanceLabel.textContent = "Settled";
+        balanceAmount.style.color = "#555";
+      }
+
+
+      // Transactions  Handling ✅
+      transactionCards.innerHTML = "";
+      const list = Array.isArray(data.transactions) ? data.transactions : [];
+      if (!list.length){
+        transactionCards.innerHTML = "<p>No transactions yet.</p>";
+      }else {
+        list.forEach(tx => addTransactionToList(tx, data.total_balance || 0));
+      } 
+
+      updateTotalBalance(data.total_balance || 0);
+    } catch (err) {
+      console.error(err);
+      alert("Error loading customer data!");
+    }
+  };
+
+  // ===============================
+  // 7. Transaction को UI में जोड़ना ✅
+  // ===============================
+
+  const addTransactionToList = (tx, totalBalance) => {
+    const div = document.createElement("div");
+    div.className = "transaction-card";
+    const amountColorClass = tx.type === "gave" ? "amount-red" : "amount-green";
+    div.innerHTML = `
+      <div class="transaction-header">
+        <span class="transaction-type">
+            ${tx.type === "gave" ? "You Gave" : "You Got"}</span> 
+
+      <span class="${amountColorClass}">₹${rs(tx.amount)} </span>
+      </div>
+      <p class="transaction-date"><b>Date:</b> ${tx.date || "-"}</p>
+      <p class="transaction-balance"><b>Total Balance:</b> ₹${rs(totalBalance)}</p>  `;
+    transactionCards.prepend(div);
+  };
+
+  //${tx.balance_after !== undefined ? `<p><b>Balance After:</b> ₹${rs(tx.balance_after)}</p>` : ""}
+
+
+   // ===============================
+  // 8. Total balance update करना ✅
+  // ===============================
+  const updateTotalBalance = (balance) => {
+    totalBalanceEl.textContent = `Total Balance: ₹${balance.toFixed(2)}`;
+  };
+
+  fetchCustomerDetails();
+
+
+
+  // ===== REMINDER DATE =====
+  if (datePicker) {
+    datePicker.setAttribute("min", new Date().toISOString().split("T")[0]);
+    setDateBtn.addEventListener("click", () => {
+      datePicker.style.display = "block";
+      if (datePicker.showPicker) datePicker.showPicker();
+      else datePicker.click();
+    });
+    datePicker.addEventListener("change", () => {
+      selectedDate.textContent = datePicker.value;
+      setDateBtn.style.display = "none";
+      removeDate.style.display = "inline";
+      datePicker.style.display = "none";
+    });
+    removeDate.addEventListener("click", () => {
+      selectedDate.textContent = "";
+      datePicker.value = "";
+      setDateBtn.style.display = "inline-block";
+      removeDate.style.display = "none";
+    });
+  }
+
+
+  // ===== POPUP TOGGLE =====
+btnYouGave.addEventListener("click", () => {
+  gaveFormPopup.style.display = "block";
+  popupOverlay.style.display = "block";
+});
+
+btnYouGot.addEventListener("click", () => {
+  popupOverlayGot.style.display = "flex";  // ✅ सही overlay इस्तेमाल किया
+});
+
+closePopup.addEventListener("click", () => {
+  gaveFormPopup.style.display = "none";
+  popupOverlay.style.display = "none";
+});
+
+closeGot.addEventListener("click", () => {  // ✅ Added close for You Got
+  popupOverlayGot.style.display = "none";
+});
+
+popupOverlay.addEventListener("click", () => {
+  gaveFormPopup.style.display = "none";
+  popupOverlay.style.display = "none";
+});
+
+popupOverlayGot.addEventListener("click", (e) => {  // ✅ Added close on overlay click
+  if (e.target === popupOverlayGot) {
+    popupOverlayGot.style.display = "none";
+  }
+});
+
+
+  // ===============================
+  // 10. TRANSACTION SUBMIT FUNCTION ✅
+  // ===============================
+
+  // ===== FORM SUBMIT =====
+  const submitTransaction = (form, isGiven) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+         // ===============================
+      // 10.1 Transaction Data तैयार करना
+      // ===============================
+
+
+      let data = isGiven ? {
+        customer: parseInt(customerId),  
+        amount: parseFloat(document.getElementById("gaveAmount").value),
+        interest_rate: parseFloat(document.getElementById("gaveInterest").value),
+        duration_months: parseInt(document.getElementById("gaveMonths").value),
+        duration_years: parseInt(document.getElementById("gaveYears").value),
+        interest_type: document.getElementById("gaveInterestType").value,
+        apply_type: document.getElementById("gaveApplyOption").value.toLowerCase(),
+        is_given: true
+      } 
+      : {
+            customer: parseInt(customerId),   // ✅ "You Got" में भी customer भेजना जरूरी है
+            amount: parseFloat(document.getElementById("gotAmount").value),
+            is_given: false
+      };
+  
+        // ===============================
+      // 10.2 API Call 
+      // ===============================
+
+      try {
+        const res = await fetch(TX_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+          body: JSON.stringify(data)
+        });
+        const resData = await res.json();
+        if (res.ok) {
+
+          // ===============================
+          // 10.3 Success Response ✅
+          // ===============================
+          //alert("Transaction saved!");
+          form.reset();
+          form.style.display = "none";
+          //popupOverlay.style.display = "none";
+        
+          setTimeout(() => {
+                window.location.reload();
+            }, 500);
+
+          if(isGiven){
+            gaveFormPopup.style.display="none";
+            popupOverlay.style.display="none";
+          }else{
+            popupOverlayGot.style.display='none';
+          }
+
+          addTransactionToList({
+            type: isGiven ? "gave" : "got",
+            amount: data.amount,
+            balance_after: resData.balance_after || 0,
+            date: new Date().toLocaleString()
+          });
+      
+  
+          //Update balance immediately
+          const newBalance = resdata.total_balance;
+          balanceAmount.textContent = `₹${rs(newBalance)}`;
+
+          //Dynamically Update "you will get" / "you will give"
+          if (newBalance >0){
+            balanceLabel.textContent="You will Get";
+            balanceAmount.style.color ="#2a9d8f";
+          }else if(newBalance<0){
+             balanceLabel.textContent="you Will Give";
+             balanceAmount.style.color="#e53935";
+          }else{
+            balanceLabel.textContent="settled";
+            balanceAmount.style.color ='#555';
+          }
+          updateTotalBalance(resData.total_balance || 0);
+          
+          
+
+        } else {
+          console.error("Error response:", data);
+          alert("Error: " + JSON.stringify(resData));
+        }
+      } catch (err) {
+        console.error(err);
+        //alert("Something went wrong!");
+      }
+    });
+  };
+   
+  // ===============================
+  // 11. FORM SUBMIT EVENTS ✅
+  // ===============================
+
+  submitTransaction(gaveForm, true);
+  submitTransaction(gotForm, false);
+
+  
+});
+
+</script>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

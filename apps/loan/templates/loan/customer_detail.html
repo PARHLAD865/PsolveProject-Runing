@@ -1,0 +1,1798 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Views</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #f2f2f2; height: 100%; overflow: hidden; }
+
+    .header {
+      background: #005eff;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      border-right: 1px solid #eee;
+    }
+
+    .nav-tab.active {
+      background: #e8f0ff;
+      color: #005eff;
+    }
+
+    .toggle-icon {
+      font-size: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .collapsed .toggle-icon {
+      transform: rotate(-90deg);
+    }
+
+    .section-title {
+      padding: 15px 10px 5px 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-around;
+      background: white;
+      padding: 10px;
+    }
+
+    .summary div { text-align: center; }
+    .give { color: green; }
+    .get { color: red; }
+
+    .customer-list {
+      background: white;
+      margin: 10px;
+      padding: 15px;
+      border-radius: 8px;
+      height: calc(100vh - 250px);
+      max-height:calc(100vh);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #e0e0e2 #6c6c6c;
+      border-radius: 5px;
+      padding-bottom: 80px;
+      box-sizing: border-box;
+      
+
+    }
+
+
+    .customer-avatar {
+      display: flex;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background-color: #4CAF50;  /* Random attractive color */
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+      align-items: center;
+      justify-content: center;
+      /* margin-right: 15px; */
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+
+    .customer-list::-webkit-scrollbar{
+      width: 6px;
+    }
+
+    .customer-list::-webkit-scrollbar-track{
+      background: #f2f2f2;
+      border-radius:10px;
+    }
+
+
+    .customer-list::-webkit-scrollbar-thumb{
+       /* background-color: #005eff; */
+       background: #888; 
+       border-radius: 10px;
+       min-height: 20px;
+       max-height: 30px;
+    }
+
+    .customer-list::-webkit-scrollbar-thumb :hover{
+      /* background-color: #003fba; */
+      background: #555;
+
+    }
+
+
+    .add-button {
+      position: fixed;
+      bottom: 70px;
+      right: 20px;
+      padding: 12px 20px;
+      background: #a10364;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: grab;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+      transition: background-color 0.3s;
+      z-index: 9999;
+    }
+    
+    .add-button:active{
+      cursor:grabbing;
+      background-color: #0056b3;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      border-top: 1px solid #ccc;
+    }
+
+    .search-box {
+      margin: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .remind {
+      color: red;
+      font-weight: bold;
+      float: right;
+      bottom: 100px;
+      justify-content: space-between;  
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      background-color: #fafafa;
+      /* text-align: center; */
+    }
+
+.card {
+  border: 1px solid #ddd;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  background-color: #fafafa;
+  display: flex;
+  align-items: center;   /* Avatar और details को vertical center करेगा */
+  gap: 12px;     
+  justify-content: space-between;         /* Logo और details के बीच space */
+}
+
+/* Avatar Logo */
+.customer-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background-color: #3c3c3c; 
+  color: rgb(14, 114, 250);
+  font-weight: bold;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  flex-shrink: 0; /* Avatar का size छोटा नहीं होगा */
+}
+
+/* Name + Details container */
+.customer-details {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* Name Styling */
+.customer-details a {
+  font-size: 16px;
+  font-weight: bold;
+  color: #005eff;
+  text-decoration: none;
+  text-transform: capitalize; /* हर नाम का पहला अक्षर capital */
+  margin-bottom: 5px;
+}
+
+/* Amount Styling */
+.customer-details .remind {
+  color: red;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+/* Other info (phone, city) */
+.customer-details small {
+  font-size: 13px;
+  color: #555;
+}
+
+.customer-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 16px;
+  font-weight: bold;
+  color: #e50f1a;
+  margin-left: auto;
+}
+
+.remind-link {
+    margin-top: 4px;         /* Amount और Remind के बीच spacing */
+    font-size: 10px;
+    color: #007bff;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.remind-link:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+
+/* Positive amount (तुम्हें पैसे मिलने हैं) */
+.customer-amount.positive-amount {
+  color: red;   /* Default color तुम रख सकते हो */
+  font-weight: bold;
+}
+
+/* Negative amount (तुम्हें देने हैं) */
+.customer-amount.negative-amount {
+  color: green;
+  font-weight: bold;
+}
+
+
+.customer-amount {
+    font-weight: bold;
+    text-align: right;
+}
+
+.customer-amount.positive-amount {
+    color: red;   /* तुम्हें पैसे मिलने हैं */
+}
+
+.customer-amount.negative-amount {
+    color:green;     /* तुम्हें पैसे देने हैं */
+}
+
+.remind-link {
+    display: block;
+    margin-top: 4px;
+    color: #005eff;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.remind-link:hover {
+    text-decoration: underline;
+}
+
+
+/* Remind Modal Background */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 99999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: rgba(0, 0, 0, 0.6);
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Modal Content */
+.modal-content {
+  background-color: #fff;
+  margin: 15% auto;
+  padding: 20px;
+  width: 320px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+  animation: slideDown 0.3s ease-in-out;
+}
+
+/* Close Button */
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: #000;
+}
+
+/* Button Group Styling */
+.button-group {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 15px;
+}
+
+.button-group button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #fff;
+  font-weight: bold;
+  transition: 0.3s;
+}
+#smsButton,
+#whatsappButton {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+  font-size: 14px;
+}
+#smsButton {
+  background-color: #007bff;
+}
+
+#smsButton:hover {
+  background-color: #0056b3;
+}
+
+#whatsappButton {
+  background-color: #25d366;
+}
+
+#whatsappButton:hover {
+  background-color: #1ebc5f;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-50px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div><b>Soph</b></div>
+    <div>🔔</div>
+  </div>
+
+  <!-- Top Tab Navigation -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showManageAccounts()">Manage Accounts</div>
+    <div class="nav-tab" onclick="window.location.href='/loan/history/'">Loan History</div>
+    <div class="nav-tab" onclick="window.location.href='/loan/reports/'">Reports</div>
+  </div>
+
+  <!-- Section: Manage Accounts -->
+  <div id="manage-section">
+    <div class="section-title" onclick="toggleAccounts()" id="manage-title">
+      Manage Accounts
+      <span class="toggle-icon" id="toggle-icon">▼</span>
+    </div>
+
+    <div id="account-section" class="content-section">
+      <div class="summary">
+        <div>
+          <div>You will give</div>
+          <div class="give" id="you-give">₹0</div>
+        </div>
+        <div>
+          <div>You will get</div>
+          <div class="get" id="you-get">₹0</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" placeholder="Search Customer">
+        <button>🔍</button>
+      </div>
+
+      <div class="customer-list" id="customer-list">
+        <!-- Customers will be shown here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- <div  id ="addCustomerBtn"class="add-button" onclick="window.location.href='/loan/add-customer/'">
+    ➕ Add Customer
+  </div> -->
+    <div  id ="addCustomerBtn"class="add-button">
+    ➕ Add Customer
+  </div>
+
+  <div class="bottom-nav">
+    <div>👥<br>Parties</div>
+    <div>💰<br>Loans</div>
+    <div>📂<br>More</div>
+  </div>
+
+
+    <!-- Remind Popup Modal -->
+  <div id="remindModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Send Reminder</h2>
+      <p id="customerInfo" style="font-size:16px; font-weight: bold; color: #333; margin-bottom:15px;"></p>
+      <p>Choose how you want to remind the customer:</p>
+      <div class="button-group">
+        <button id="smsButton">📩 Send SMS</button>
+        <button id="whatsappButton">💬 Send WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  </body>
+
+  <script>
+    let offset = 0;
+    const limit = 10;
+    let isloading = false;
+    let hasmore = true;
+
+    const searchInput = document.querySelector('.search-box input');
+    const customerListDiv = document.getElementById('customer-list');
+    let allCustomers = [];
+
+    // ✅ Customers render करने का अलग function
+    function renderCustomers(customers) {
+        const list = document.getElementById('customer-list');
+        // list.innerHTML = '';
+
+        if (customers.length === 0) {
+            list.innerHTML = '<p style="text-align:center;color:gray;">No customers found</p>';
+            return;
+        }
+
+        let totalGet = 0, totalGive = 0;
+
+        customers.forEach(c => {
+
+          // Name ko split karenge 
+          const fullName = c.name ? c.name.trim():"";
+          const nameParts = fullName.split(" ").filter(Boolean);
+          let initials ="";
+          if(nameParts.length>1){
+            initials = nameParts[0][0].toUpperCase()+ nameParts[nameParts.length-1][0].toUpperCase();
+          }else if(fullName.length >0){
+             initials = fullName[0].toUpperCase();
+          }else{
+            initials ="?"
+          }
+
+          // Customer name ka pehla letter capital(baaki same lower)
+          const displayName = fullName.charAt(0).toUpperCase()+fullName.slice(1);
+
+            const amount = parseFloat(c.amount || 0);
+            let amountClass ="";
+            let formattedAmount="";
+            if (amount >= 0){
+              totalGet += amount;
+              formattedAmount =`${amount}`;
+              amountClass="positive-amount"; 
+
+            }
+            else{
+                totalGive += Math.abs(amount);
+                formattedAmount = `₹${Math.abs(amount)}`;
+                amountClass="negative-amount";  
+            }
+            
+             
+            
+            // ✅ सिर्फ़ positive amount पर "Remind" दिखेगा
+            const remindLink = amount > 0
+                ? `<a href="#" class="remind-link">Remind ></a>`
+                : "";
+
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.innerHTML = `
+                <div class="customer-avatar">${initials}</div>
+                <div class="customer-details">
+                <b><a href="/loan/customer-detail/${c.id}/" style="color: #005eff; text-decoration: none;"> ${displayName}</a></b>
+      
+                <small>${c.phone}, <br> ${c.city}<br></small>
+                </div>
+                <div class="customer-amount ${amountClass}">₹${amount}${remindLink}
+                                             
+                </div>
+            `;
+            list.appendChild(div);
+        });
+        
+        // Total get & give amounts update करना
+        document.getElementById('you-get').innerText =
+            `₹${Number(totalGet).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+        document.getElementById('you-give').innerText =
+            `₹${Number(totalGive).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+    }
+
+    // ✅ API से customers fetch करने का function
+    async function loadCustomers() {
+        if (isloading || !hasmore) return;
+        isloading = true;
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('Please login first');
+            window.location.href = '/login/';
+            return;
+        }
+
+        try {
+            const res = await fetch(`/loan/api/customers/?limit=${limit}&offset=${offset}`, {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+
+            const data = await res.json();
+            console.log("API Response:", data);
+
+            if (res.status === 401 || data.detail) {
+                alert("Session expired. Please login again.");
+                localStorage.removeItem('token');
+                window.location.href = '/login/';
+                return;
+            }
+
+            const customers = data.results || data;
+            if (!Array.isArray(customers)) {
+                alert("Unexpected data format");
+                return;
+            }
+
+            // ✅ सभी customers को store करो
+            allCustomers = [...allCustomers, ...customers];
+
+            // ✅ render करो
+            renderCustomers(allCustomers);
+
+            offset += customers.length;
+            if (!data.next) {
+                hasmore = false;
+            }
+        } catch (err) {
+            console.error("Error loading customers:", err);
+            alert("Failed to load customers.");
+        } finally {
+            isloading = false;
+        }
+    }
+   
+    // ✅ Remind Modal Logic
+      const modal = document.getElementById("remindModal");
+      const closeBtn = document.querySelector(".close");
+      const smsButton = document.getElementById("smsButton");
+      const whatsappButton = document.getElementById("whatsappButton");
+      const customerInfo = document.getElementById("customerInfo");
+      let selectedCustomer = null;
+      let selectedAmount = null;
+
+      // Event delegation: Remind link पर क्लिक handle करना
+      document.addEventListener("click", function (e) {
+        if (e.target && e.target.classList.contains("remind-link")) {
+          e.preventDefault();
+          // क्लिक किए गए customer को identify करेंगे
+          const parentCard = e.target.closest(".card");
+          const customerName = parentCard.querySelector(".customer-details a").innerText;
+          const amountText = parentCard.querySelector(".customer-amount").innerText;
+          //selectedCustomer = parentCard.querySelector(".customer-details a").innerText;
+          
+          
+          // Dynamic data set करें
+          selectedCustomer = customerName
+          selectedAmount = amountText;
+          
+          customerInfo.innerHTML = `<b>${selectedCustomer}</b> <br> Amount: <b>${selectedAmount}</b>`;
+
+
+          modal.style.display = "block";
+        }
+      });
+
+      // Close Modal on "X"
+      closeBtn.addEventListener("click", () => {
+        modal.style.display = "none";
+      });
+
+      // Close Modal when Clicking Outside
+      window.addEventListener("click", (e) => {
+        if (e.target === modal) {
+          modal.style.display = "none";
+        }
+      });
+
+      // ✅ SMS Button Click
+      smsButton.addEventListener("click", () => {
+        alert(`SMS reminder sent to ${selectedCustomer} for ${selectedAmount}!`);
+        modal.style.display = "none";
+      });
+
+      // ✅ WhatsApp Button Click
+      whatsappButton.addEventListener("click", () => {
+
+        const parentCard = document.querySelector(`.customer-details a: contains('${selectedCustomer}')`)?.closest(".card");
+        const phone = parentCard.querySelector("small").innerText.split(",")[0].trim();
+
+        const amount = selectedAmount.replace("₹", "").trim();
+        const message = `Dear ${selectedCustomer}, you need to pay ₹${amount}. please clear your dues soon,`;
+        window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(message)}`,"_blank");
+        //alert(`WhatsApp reminder sent to ${selectedCustomer} for ${selectedAmount}!`);
+        modal.style.display = "none";
+      });
+      
+      let selectedPhone = null;
+
+      // Event delegation: Remind link पर क्लिक handle करना
+      document.addEventListener("click", function (e) {
+          if (e.target && e.target.classList.contains("remind-link")) {
+              e.preventDefault();
+              const parentCard = e.target.closest(".card");
+              const customerName = parentCard.querySelector(".customer-details a").innerText;
+              const amountText = parentCard.querySelector(".customer-amount").innerText;
+              const phoneText = parentCard.querySelector(".customer-details small").innerText.split(",")[0].trim();
+
+              selectedCustomer = customerName;
+              selectedAmount = amountText;
+              selectedPhone = phoneText;
+
+              customerInfo.innerHTML = `<b>${selectedCustomer}</b> <br> Amount: <b>${selectedAmount}</b>`;
+              modal.style.display = "block";
+          }
+      });
+
+          whatsappButton.addEventListener("click", () => {
+            const amount = selectedAmount.replace("₹", "").trim();
+            const message = `Dear ${selectedCustomer}, you need to pay ₹${amount}. Please clear your dues soon.`;
+            window.open(`https://wa.me/91${selectedPhone}?text=${encodeURIComponent(message)}`, "_blank");
+            modal.style.display = "none";
+         });
+
+    
+
+    // ✅ Search filter
+    searchInput.addEventListener('input', function () {
+        const query = this.value.trim().toLowerCase();
+        if (query === "") {
+            renderCustomers(allCustomers);
+            return;
+        }
+
+        const matched = allCustomers.filter(c =>
+            (c.name && c.name.toLowerCase().includes(query)) ||
+            (c.phone && c.phone.includes(query))
+        );
+        renderCustomers(matched);
+    });
+
+    // ✅ Infinite scroll
+    customerListDiv.addEventListener('scroll', () => {
+        if (customerListDiv.scrollTop + customerListDiv.clientHeight >= customerListDiv.scrollHeight - 50) {
+            loadCustomers();
+        }
+    });
+
+    // ✅ On page load → first fetch
+    loadCustomers();
+
+    // ✅ Draggable Add Customer Button
+    const btn = document.getElementById("addCustomerBtn");
+    let isDragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+    let moved = false;
+
+    btn.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        moved = false;
+        offsetX = e.clientX - btn.getBoundingClientRect().left;
+        offsetY = e.clientY - btn.getBoundingClientRect().top;
+        btn.style.cursor = "grabbing";
+        btn.style.transition = "none";
+    });
+
+    document.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        moved = true;
+        const x = e.clientX - offsetX;
+        const y = e.clientY - offsetY;
+
+        const maxX = window.innerWidth - btn.offsetWidth;
+        const maxY = window.innerHeight - btn.offsetHeight;
+
+        btn.style.left = Math.max(0, Math.min(x, maxX)) + "px";
+        btn.style.top = Math.max(0, Math.min(y, maxY)) + "px";
+        btn.style.right = "auto";
+        btn.style.bottom = "auto";
+        btn.style.position = 'fixed';
+    });
+
+    document.addEventListener("mouseup", () => {
+        if (isDragging && !moved) {
+            window.location.href = "/loan/add-customer";
+        }
+        isDragging = false;
+        btn.style.cursor = "grab";
+        btn.style.transition = "background-color 0.2s ease";
+    });
+
+
+
+  document.getElementById("smsButton").addEventListener("click", async function() {
+      if(!selectedPhone || !selectedAmount || !selectedCustomer){
+        alert("Customer info missing");
+        return;
+      }
+
+      // const amount = selectedAmount.replace("₹", "").trim();
+      // const message =`Dear ${selectedCustomer}, this is a reminder. you need to pay ₹${amount}. please pay soon.`; 
+
+
+    try { 
+        const response = await fetch("/loan/send-sms/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie("csrftoken"), // Django CSRF token
+            },
+            body: JSON.stringify({ phone: selectedPhone, name:selectedCustomer, amount:selectedAmount.replace("₹", "").trim()}),
+        });
+
+        const data = await response.json();
+        if (data.status==="success") {
+            alert(data.message);
+            // alert("SMS sent successfully ✅");
+        } else {
+          
+            alert("Failed to send SMS ❌\n"+data.message);
+        }
+        print("2Factor Response:", data)
+
+    } catch (error) {
+        console.error("Error sending SMS:", error);
+        alert("Error: " + error);
+    }
+
+     modal.style.display = "none";
+});
+
+
+// // CSRF token लेने का helper function
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === name + "=") {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+</script>
+
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Views</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #f2f2f2; }
+
+    .header {
+      background: #005eff;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      border-right: 1px solid #eee;
+    }
+
+    .nav-tab.active {
+      background: #e8f0ff;
+      color: #005eff;
+    }
+
+    .toggle-icon {
+      font-size: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .collapsed .toggle-icon {
+      transform: rotate(-90deg);
+    }
+
+    .section-title {
+      padding: 15px 10px 5px 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-around;
+      background: white;
+      padding: 10px;
+    }
+
+    .summary div { text-align: center; }
+    .give { color: green; }
+    .get { color: red; }
+
+    .customer-list {
+      background: white;
+      margin: 10px;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .add-button {
+      position: fixed;
+      bottom: 70px;
+      right: 20px;
+      background: #a10364;
+      color: white;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      border-top: 1px solid #ccc;
+    }
+
+    .search-box {
+      margin: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .remind {
+      color: red;
+      font-weight: bold;
+      float: right;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      background-color: #fafafa;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div><b>Soph</b></div>
+    <div>🔔</div>
+  </div>
+
+   Top Tab Navigation -->
+  <!-- <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showManageAccounts()">Manage Accounts</div>
+    <div class="nav-tab" onclick="window.location.href='/loan/history/'">Loan History</div>
+    <div class="nav-tab" onclick="window.location.href='/loan/reports/'">Reports</div>
+  </div> -->
+
+  <!-- Section: Manage Accounts -->
+  <!--<div id="manage-section">
+    <div class="section-title" onclick="toggleAccounts()" id="manage-title">
+      Manage Accounts
+      <span class="toggle-icon" id="toggle-icon">▼</span>
+    </div>
+
+    <div id="account-section" class="content-section">
+      <div class="summary">
+        <div>
+          <div>You will give</div>
+          <div class="give" id="you-give">₹0</div>
+        </div>
+        <div>
+          <div>You will get</div>
+          <div class="get" id="you-get">₹0</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" placeholder="Search Customer">
+        <button>🔍</button>
+      </div>
+
+      <div class="customer-list" id="customer-list">
+        Customers will be shown here -->
+      </div>
+    </div>
+  </div>
+
+   <!--<div class="add-button" onclick="window.location.href='/loan/add-customer/'">
+    ➕ Add Customer
+  </div>
+
+  <div class="bottom-nav">
+    <div>👥<br>Parties</div>
+    <div>💰<br>Loans</div>
+    <div>📂<br>More</div>
+  </div>
+
+  <script>
+    function showManageAccounts() {
+      document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.nav-tab')[0].classList.add('active');
+      document.getElementById('manage-section').style.display = 'block';
+    }
+
+    function toggleAccounts() {
+      const section = document.getElementById('account-section');
+      const icon = document.getElementById('toggle-icon');
+      const title = document.getElementById('manage-title');
+
+      if (section.style.display === 'none') {
+        section.style.display = 'block';
+        icon.innerText = '▼';
+        title.classList.remove('collapsed');
+      } else {
+        section.style.display = 'none';
+        icon.innerText = '▶';
+        title.classList.add('collapsed');
+      }
+    }
+
+    // ✅ Load customer data from API and display
+    async function loadCustomers() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please login first');
+        window.location.href = '/login/';
+        return;
+      }
+
+      try {
+        const res = await fetch('/loan/api/customers/', {
+          headers: {
+            'Authorization': 'Bearer ' + token
+          }
+        });
+
+        const data = await res.json();
+        const customers = data.results || data;
+
+        const list = document.getElementById('customer-list');
+        list.innerHTML = '';
+
+        let totalGet = 0, totalGive = 0;
+
+        customers.forEach(c => {
+          const amount = parseFloat(c.amount || 0);
+
+          if (amount >= 0) totalGet += amount;
+          else totalGive += Math.abs(amount);
+
+          const div = document.createElement('div');
+          div.className = 'card';
+          div.innerHTML = `
+            <b>${c.name}</b><br>
+            ${c.phone}, ${c.city}<br>
+            <span class="remind">₹${amount}</span>
+          `;
+          list.appendChild(div);
+        });
+
+        document.getElementById('you-get').innerText = `₹${totalGet}`;
+        document.getElementById('you-give').innerText = `₹${totalGive}`;
+      } catch (err) {
+        console.error("Error loading customers:", err);
+        alert("Failed to load customers.");
+      }
+    }
+
+    // 🔃 On page load
+    loadCustomers();
+  </script>
+
+</body>
+</html>-->
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Views</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #f2f2f2; }
+
+    .header {
+      background: #005eff;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      border-right: 1px solid #eee;
+    }
+
+    .nav-tab.active {
+      background: #e8f0ff;
+      color: #005eff;
+    }
+
+    .toggle-icon {
+      font-size: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .collapsed .toggle-icon {
+      transform: rotate(-90deg);
+    }
+
+    .section-title {
+      padding: 15px 10px 5px 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-around;
+      background: white;
+      padding: 10px;
+    }
+
+    .summary div { text-align: center; }
+    .give { color: green; }
+    .get { color: red; }
+
+    .customer-list {
+      background: white;
+      margin: 10px;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .add-button {
+      position: fixed;
+      bottom: 70px;
+      right: 20px;
+      background: #a10364;
+      color: white;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      border-top: 1px solid #ccc;
+    }
+
+    .search-box {
+      margin: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .remind {
+      color: red;
+      font-weight: bold;
+      float: right;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div><b>Soph</b></div>
+    <div>🔔</div>
+  </div>
+
+  <!-- Top Tab Navigation -->
+  <!-- <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showManageAccounts()">Manage Accounts</div>
+    <div class="nav-tab" onclick="window.location.href='/loan/history/'">Loan History</div>
+    <div class="nav-tab" onclick="window.location.href='/loan/reports/'">Reports</div>
+  </div>
+
+   Section: Manage Accounts -
+  <div id="manage-section">
+    <div class="section-title" onclick="toggleAccounts()" id="manage-title">
+      Manage Accounts
+      <span class="toggle-icon" id="toggle-icon">▼</span>
+    </div>
+
+    <div id="account-section" class="content-section">
+      <div class="summary">
+        <div>
+          <div>You will give</div>
+          <div class="give" id="you-give">₹0</div>
+        </div>
+        <div>
+          <div>You will get</div>
+          <div class="get" id="you-get">₹0</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" placeholder="Search Customer">
+        <button>🔍</button>
+      </div>
+
+      <div class="customer-list" id="customer-list">
+        <!-- Customers from DRF will load here 
+      </div>
+    </div>
+  </div>
+
+  <div class="add-button" onclick="window.location.href='/loan/add-customer/'">
+    ➕ Add Customer
+  </div>
+
+  <div class="bottom-nav">
+    <div>👥<br>Parties</div>
+    <div>💰<br>Loans</div>
+    <div>📂<br>More</div>
+  </div>
+
+  <script>
+    // Tab Highlighting
+    function showManageAccounts() {
+      document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.nav-tab')[0].classList.add('active');
+      document.getElementById('manage-section').style.display = 'block';
+    }
+
+    // Toggle visibility of account section
+    function toggleAccounts() {
+      const section = document.getElementById('account-section');
+      const icon = document.getElementById('toggle-icon');
+      const title = document.getElementById('manage-title');
+
+      if (section.style.display === 'none') {
+        section.style.display = 'block';
+        icon.innerText = '▼';
+        title.classList.remove('collapsed');
+      } else {
+        section.style.display = 'none';
+        icon.innerText = '▶';
+        title.classList.add('collapsed');
+      }
+    }
+
+    // Load Customers from API
+    async function loadCustomers() {
+      const res = await fetch('/api/customers/', {
+        headers: {
+          'Authorization': 'Bearer ' + localStorage.getItem('token'),
+          'Content-Type': 'application/json'
+        }
+      });
+      const data = await res.json();
+      const list = document.getElementById('customer-list');
+      list.innerHTML = '';
+
+      let totalGet = 0, totalGive = 0;
+
+      data.forEach(c => {
+        const amount = parseFloat(c.amount);
+        if (amount >= 0) totalGet += amount;
+        else totalGive += Math.abs(amount);
+
+        list.innerHTML += `
+          <div>
+            <b>${c.name}</b> <span class="remind">₹${amount}</span>
+          </div>
+        `;
+      });
+
+      document.getElementById('you-get').innerText = `₹${totalGet}`;
+      document.getElementById('you-give').innerText = `₹${totalGive}`;
+    }
+
+    // On load
+    loadCustomers();
+  </script>
+
+</body>
+</html> --> 
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Views</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #f2f2f2; }
+    .header { background: #005eff; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { padding: 15px 10px 5px 10px; font-size: 18px; font-weight: bold; color: #333; }
+    .summary { display: flex; justify-content: space-around; background: white; padding: 10px; }
+    .summary div { text-align: center; }
+    .give { color: green; }
+    .get { color: red; }
+    .card, .customer-list { background: white; margin: 10px; padding: 15px; border-radius: 8px; }
+    .add-button { position: fixed; bottom: 70px; right: 20px; background: #a10364; color: white; border-radius: 50px; padding: 12px 20px; font-size: 16px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #ccc; }
+    .search-box { margin: 10px; display: flex; gap: 10px; }
+    input[type="text"] { flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+    .remind { color: red; font-weight: bold; float: right; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div><b>Soph</b></div>
+    <div>🔔</div>
+  </div>
+
+ Added Manage Accounts Title 
+  <div class="section-title">Manage Accounts</div>
+
+  <div class="summary">
+    <div>
+      <div>You will give</div>
+      <div class="give" id="you-give">₹0</div>
+    </div>
+    <div>
+      <div>You will get</div>
+      <div class="get" id="you-get">₹0</div>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <input type="text" placeholder="Search Customer">
+    <button>🔍</button>
+  </div>
+
+  <div class="customer-list" id="customer-list">
+   Customers from DRF will load here -->
+   <!---</div>
+
+  <div class="add-button" onclick="window.location.href='/loan/add-customer/'">
+    ➕ Add Customer
+  </div>
+
+  <div class="bottom-nav">
+    <div>👥<br>Parties</div>
+    <div>💰<br>Loans</div>
+    <div>📂<br>More</div>
+  </div>
+
+  <script>
+    async function loadCustomers() {
+      const res = await fetch('/api/customers/', {
+        headers: {
+          'Authorization': 'Bearer ' + localStorage.getItem('token'),
+          'Content-Type': 'application/json'
+        }
+      });
+      const data = await res.json();
+      const list = document.getElementById('customer-list');
+      list.innerHTML = '';
+
+      let totalGet = 0, totalGive = 0;
+
+      data.forEach(c => {
+        const amount = parseFloat(c.amount);
+        if (amount >= 0) totalGet += amount;
+        else totalGive += Math.abs(amount);
+
+        list.innerHTML += `
+          <div>
+            <b>${c.name}</b> <span class="remind">₹${amount}</span>
+          </div>
+        `;
+      });
+
+      document.getElementById('you-get').innerText = `₹${totalGet}`;
+      document.getElementById('you-give').innerText = `₹${totalGive}`;
+    }
+
+    loadCustomers();
+  </script>
+
+</body>
+</html>-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Views</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #f2f2f2; }
+    .header { background: #005eff; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .summary { display: flex; justify-content: space-around; background: white; padding: 10px; }
+    .summary div { text-align: center; }
+    .give { color: green; }
+    .get { color: red; }
+    .card, .customer-list { background: white; margin: 10px; padding: 15px; border-radius: 8px; }
+    .add-button { position: fixed; bottom: 70px; right: 20px; background: #a10364; color: white; border-radius: 50px; padding: 12px 20px; font-size: 16px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #ccc; }
+    .search-box { margin: 10px; display: flex; gap: 10px; }
+    input[type="text"] { flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+    .remind { color: red; font-weight: bold; float: right; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div><b>Soph</b></div>
+    <div>🔔</div>
+  </div>
+  
+  <div class="summary">
+    <div>
+      <div>You will give</div>
+      <div class="give" id="you-give">₹0</div>
+    </div>
+    <div>
+      <div>You will get</div>
+      <div class="get" id="you-get">₹0</div>
+    </div>
+  </div>
+  <div class="search-box">
+    <input type="text" placeholder="Search Customer">
+    <button>🔍</button>
+  </div>
+
+  <div class="customer-list" id="customer-list">
+    Customers from DRF will load here 
+ </div>
+
+  <div class="add-button" onclick="window.location.href='/loan/add-customer/'">
+    ➕ Add Customer
+  </div>
+
+  <div class="bottom-nav">
+    <div>👥<br>Parties</div>
+    <div>💰<br>Loans</div>
+    <div>📂<br>More</div>
+  </div> 
+
+   <script>
+    async function loadCustomers() {
+      const res = await fetch('/api/customers/', {
+        headers: {
+          'Authorization': 'Bearer ' + localStorage.getItem('token'),
+          'Content-Type': 'application/json'
+        }
+      });
+      const data = await res.json();
+      const list = document.getElementById('customer-list');
+      list.innerHTML = '';
+
+      let totalGet = 0, totalGive = 0;
+
+      data.forEach(c => {
+        const amount = parseFloat(c.amount);
+        if (amount >= 0) totalGet += amount;
+        else totalGive += Math.abs(amount);
+
+        list.innerHTML += `
+          <div>
+            <b>${c.name}</b> <span class="remind">₹${amount}</span>
+          </div>
+        `;
+      });
+
+      document.getElementById('you-get').innerText = `₹${totalGet}`;
+      document.getElementById('you-give').innerText = `₹${totalGive}`;
+    }
+
+    loadCustomers();
+  </script>
+
+</body>
+</html>-->
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customers</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+    }
+
+    .header {
+      background-color: #005eff;
+      color: white;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .add-btn {
+      background: white;
+      color: #005eff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .search-bar {
+      display: flex;
+      padding: 10px;
+      background: white;
+      align-items: center;
+    }
+
+    .search-bar input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .filter-btn {
+      margin-left: 10px;
+      cursor: pointer;
+      font-size: 20px;
+      color: #333;
+    }
+
+    .filter-box {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 15px;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin: 10px;
+      border-radius: 8px;
+    }
+
+    .filter-box.active {
+      display: flex;
+    }
+
+    .filter-box button {
+      padding: 8px 12px;
+      background: #f0f0f0;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .customer-card {
+      background: white;
+      margin: 10px;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 5px solid #005eff;
+    }
+
+    .remind {
+      float: right;
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span>Customers</span>
+    <button class="add-btn" onclick="window.location.href='/loan/add-customer/'">+ Add Customer</button>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search by name, mobile, city..." />
+    <span class="filter-btn" onclick="toggleFilters()">🔍</span>
+  </div>
+
+  <div class="filter-box" id="filterBox">
+    <button onclick="applyFilter('all')">All</button>
+    <button onclick="applyFilter('get')">You will get</button>
+    <button onclick="applyFilter('give')">You will give</button>
+    <button onclick="applyFilter('settled')">Settled</button>
+    <button onclick="applyFilter('today')">Due Today</button>
+    <button onclick="applyFilter('upcoming')">Upcoming</button>
+    <button onclick="applyFilter('no_due')">No Due Date</button>
+    <button onclick="applyFilter('city')">City</button>
+  </div>
+
+  <div id="customerList">
+     DRF data will load here --> 
+  <!-- </div>
+
+  <script>
+    function toggleFilters() {
+      document.getElementById("filterBox").classList.toggle("active");
+    }
+
+    function applyFilter(type) {
+      alert("Filter selected: " + type); // You can later link with API query params
+    }
+
+    // Load customer list from DRF API
+    async function loadCustomers() {
+      try {
+        const response = await fetch('/loan/api/customers/');
+        const data = await response.json();
+
+        const customerList = document.getElementById('customerList');
+        customerList.innerHTML = '';
+
+        data.forEach(customer => {
+          const div = document.createElement('div');
+          div.className = 'customer-card';
+          div.innerHTML = `
+            <div><strong>${customer.name}</strong> <span class="remind">₹${customer.amount_due}</span></div>
+            <div style="font-size: 12px; color: #666;">${customer.last_transaction || 'N/A'}</div>
+          `;
+          customerList.appendChild(div);
+        });
+
+      } catch (error) {
+        console.error("Error loading customers:", error);
+        document.getElementById('customerList').innerHTML = "<p style='padding: 15px;'>Failed to load customers.</p>";
+      }
+    }
+
+    // Call when page loads
+    window.onload = loadCustomers;
+  </script>
+
+</body>
+</html -->
+
+
+
+
+
+
+
+
+
+
+<!-- dashboard.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    button { margin: 5px; padding: 10px 20px; }
+  </style>
+</head>
+<body>
+  <h2>Account Manage</h2>
+  <button onclick="window.location.href='loan_customer.html'">➕ Add Customer</button>
+  <button onclick="window.location.href='transaction.html'">💰 Add Transaction</button>
+  <button onclick="loadTransactions()">📋 View Transactions</button>
+
+  <div id="output"></div>
+
+  <script>
+    async function loadTransactions() {
+      const res = await fetch("/api/transactions/", {
+        headers: { "Authorization": "Bearer " + localStorage.getItem("token") }
+      });
+      const data = await res.json();
+      const out = document.getElementById("output");
+      out.innerHTML = `<h3>All Transactions:</h3>` + data.map(txn => `
+        <div style="border:1px solid #ccc; margin:10px; padding:10px">
+          <b>Customer:</b> ${txn.customer_name} <br>
+          <b>Amount:</b> ${txn.amount} <br>
+          <b>EMI:</b> ${txn.emi_amount} <br>
+          <b>Status:</b> ${txn.status} <br>
+          <b>Balance:</b> ${txn.balance}
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+
